@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo Digital de Zapatillas: Estilo y Ahorro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #f8fafc;
+            --color-card: #ffffff;
+            --color-primary: #f97316;
+            --color-secondary: #475569;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-bg);
+            color: #1e293b;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .product-card {
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .filter-btn.active {
+            background-color: var(--color-primary);
+            color: white;
+            border-color: var(--color-primary);
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navegación -->
+    <nav class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-slate-800">👟 Calzado<span class="text-orange-500">Perú</span></span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="scrollToSection('dashboard')" class="text-slate-600 hover:text-orange-500 font-medium px-3 py-2 rounded-md transition">Análisis</button>
+                    <button onclick="scrollToSection('catalog')" class="text-slate-600 hover:text-orange-500 font-medium px-3 py-2 rounded-md transition">Catálogo</button>
+                    <button onclick="scrollToSection('order')" class="bg-orange-500 text-white px-4 py-2 rounded-md hover:bg-orange-600 transition font-medium">Comprar</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Sección Hero -->
+    <header class="bg-slate-900 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-4 tracking-tight">
+                Estilo a tu alcance: <span class="text-orange-400">60 a 250 Soles</span>
+            </h1>
+            <p class="text-xl text-slate-300 max-w-2xl mx-auto mb-8">
+                Descubre nuestra colección de temporada. Calidad garantizada para cada bolsillo.
+            </p>
+        </div>
+    </header>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+        <!-- Análisis -->
+        <section id="dashboard" class="scroll-mt-20">
+            <div class="mb-8 border-b border-slate-200 pb-4">
+                <h2 class="text-3xl font-bold text-slate-800">📊 Análisis del Catálogo</h2>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                    <div class="chart-container">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-100">
+                    <div class="chart-container">
+                        <canvas id="stockChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Catálogo -->
+        <section id="catalog" class="scroll-mt-20">
+            <div class="mb-8 text-center">
+                <h2 class="text-3xl font-bold text-slate-800">👟 Explora la Colección</h2>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2 mb-8" id="filterContainer">
+                <button class="filter-btn active px-4 py-2 rounded-full border border-slate-200 text-slate-600 font-medium" onclick="filterSelection('all')">Todos</button>
+                <button class="filter-btn px-4 py-2 rounded-full border border-slate-200 text-slate-600 font-medium" onclick="filterSelection('economic')">🟢 Económico</button>
+                <button class="filter-btn px-4 py-2 rounded-full border border-slate-200 text-slate-600 font-medium" onclick="filterSelection('mid')">🟡 Medio</button>
+                <button class="filter-btn px-4 py-2 rounded-full border border-slate-200 text-slate-600 font-medium" onclick="filterSelection('premium')">🔴 Premium</button>
+            </div>
+
+            <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- JS populará esto -->
+            </div>
+        </section>
+
+        <!-- Pedido -->
+        <section id="order" class="bg-slate-50 rounded-2xl p-8 border border-slate-200">
+            <h2 class="text-3xl font-bold text-slate-800 mb-6">🛒 Cómo comprar</h2>
+            <button class="bg-green-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-green-600 transition flex items-center shadow-md">
+                📱 Contactar por WhatsApp
+            </button>
+        </section>
+
+    </main>
+
+    <!-- Modal -->
+    <div id="productModal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" onclick="closeModal()"></div>
+            <div class="bg-white rounded-lg overflow-hidden shadow-xl transform transition-all sm:max-w-lg sm:w-full z-50">
+                <div class="p-6">
+                    <h3 class="text-lg font-bold text-gray-900" id="modal-title"></h3>
+                    <p class="text-2xl font-bold text-orange-600 my-2" id="modal-price"></p>
+                    <p class="text-sm text-gray-500 mb-4" id="modal-desc"></p>
+                    <button class="w-full bg-orange-600 text-white py-2 rounded-md font-bold" onclick="closeModal()">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            {
+                id: 1,
+                name: 'Zapatillas Urbanas "Classic Canvas"',
+                price: 65,
+                category: 'economic',
+                categoryLabel: '🟢 Ahorro Total',
+                colors: 'Negro, Blanco, Rojo',
+                description: 'Ligeras y resistentes para el día a día.',
+                sizes: '35 - 42',
+                image: 'https://alixblog.com/wp-content/uploads/2016/03/adidas-superstar-edicion-especial-originales-baratas-gold-precio-outlet-1024x680.jpg'
+            },
+            {
+                id: 2,
+                name: 'Tenis Nike Deportivos Originales',
+                price: 85,
+                category: 'economic',
+                categoryLabel: '🟢 Ahorro Total',
+                colors: 'Varios colores',
+                description: 'Alto rendimiento y durabilidad.',
+                sizes: '35 - 42',
+                image: 'https://i.ytimg.com/vi/gN2GxQVMJPE/maxresdefault.jpg'
+            },
+            {
+                id: 3,
+                name: 'Modelo "Skate Master"',
+                price: 135,
+                category: 'mid',
+                categoryLabel: '🟡 Confort y Estilo',
+                colors: 'Marrón, Negro',
+                description: 'Estilo urbano con acabados en gamuza.',
+                sizes: '36 - 44',
+                image: 'https://cdn.pixabay.com/photo/2016/11/19/18/06/feet-1840619_1280.jpg'
+            },
+            {
+                id: 4,
+                name: 'Running "Turbo Flex"',
+                price: 160,
+                category: 'mid',
+                categoryLabel: '🟡 Confort y Estilo',
+                colors: 'Azul, Negro, Blanco',
+                description: 'Diseño ergonómico para corredores.',
+                sizes: '36 - 44',
+                image: 'https://i.ytimg.com/vi/H6U0x-N0F7g/maxresdefault.jpg'
+            },
+            {
+                id: 5,
+                name: 'Urban "Street Icon"',
+                price: 210,
+                category: 'premium',
+                categoryLabel: '🔴 Premium Pro',
+                colors: 'Blanco, Beige',
+                description: 'Cuero sintético de primera calidad.',
+                sizes: '37 - 43',
+                image: 'https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&q=80&w=1000'
+            },
+            {
+                id: 6,
+                name: 'Sport "Power Max"',
+                price: 245,
+                category: 'premium',
+                categoryLabel: '🔴 Premium Pro',
+                colors: 'Rojo, Gris, Azul',
+                description: 'Cápsula de aire para máximo confort.',
+                sizes: '37 - 43',
+                image: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80&w=1000'
+            }
+        ];
+
+        let currentFilter = 'all';
+        const grid = document.getElementById('productGrid');
+
+        function renderProducts() {
+            grid.innerHTML = '';
+            const filtered = currentFilter === 'all' ? products : products.filter(p => p.category === currentFilter);
+            filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card bg-white rounded-xl shadow-sm border overflow-hidden flex flex-col h-full cursor-pointer';
+                card.onclick = () => openModal(p.id);
+                card.innerHTML = `
+                    <div class="h-48 bg-slate-100">
+                        <img src="${p.image}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-5 flex-grow">
+                        <div class="text-xs font-bold text-slate-400 uppercase mb-1">${p.categoryLabel}</div>
+                        <h3 class="text-lg font-bold text-slate-800">${p.name}</h3>
+                        <p class="text-xl font-extrabold text-orange-600 mt-4">${p.price} Soles</p>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function filterSelection(cat) {
+            currentFilter = cat;
+            Array.from(document.querySelectorAll('.filter-btn')).forEach(btn => {
+                btn.innerText.toLowerCase().includes(cat) || (cat === 'all' && btn.innerText === 'Todos') 
+                    ? btn.classList.add('active') : btn.classList.remove('active');
+            });
+            renderProducts();
+        }
+
+        function openModal(id) {
+            const p = products.find(prod => prod.id === id);
+            document.getElementById('modal-title').innerText = p.name;
+            document.getElementById('modal-price').innerText = `${p.price} Soles`;
+            document.getElementById('modal-desc').innerText = p.description;
+            document.getElementById('productModal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').classList.add('hidden');
+        }
+
+        function scrollToSection(id) {
+            document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            const priceCtx = document.getElementById('priceChart').getContext('2d');
+            new Chart(priceCtx, { type: 'bar', data: { labels: ['Económica', 'Media', 'Premium'], datasets: [{ label: 'Modelos', data: [2, 2, 2], backgroundColor: ['#22c55e', '#eab308', '#ef4444'] }] } });
+            const stockCtx = document.getElementById('stockChart').getContext('2d');
+            new Chart(stockCtx, { type: 'doughnut', data: { labels: ['Alto', 'Medio', 'Bajo'], datasets: [{ data: [50, 35, 15], backgroundColor: ['#22c55e', '#eab308', '#ef4444'] }] } });
+        });
+    </script>
+</body>
+</html>
